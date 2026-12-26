@@ -21,7 +21,7 @@ public class UpdateCheckTest {
 
     private static String release(final String tag, final boolean draft, final boolean pre) {
         return "{\"tag_name\":\"" + tag + "\",\"draft\":" + draft + ",\"prerelease\":" + pre
-                + ",\"html_url\":\"https://github.com/parawanderer/OpenTagViewer/releases/tag/"
+                + ",\"html_url\":\"https://github.com/markgeejw/OpenTagViewer/releases/tag/"
                 + tag + "\"}";
     }
 
@@ -42,44 +42,45 @@ public class UpdateCheckTest {
     }
 
     private UpdateCheck againstTheFake() {
-        return new UpdateCheck(this.github.url() + "/repos/parawanderer/OpenTagViewer/releases");
+        return new UpdateCheck(this.github.url() + "/repos/markgeejw/OpenTagViewer/releases");
     }
 
     @Test
     public void theNewestAppReleaseWinsOverANewerExporterRelease() throws IOException {
         final Optional<UpdateCheck.Release> newest = UpdateCheck.newestIn(list(
                 release("exporter-v1.5.2", false, false),
-                release("android-app-v1.1.2", false, false),
-                release("android-app-v1.2.0", false, false),
+                release("v1.1.2-kaegr.2", false, false),
+                release("v1.2.0-kaegr.1", false, false),
                 release("macos-exporter-v1.0.3.2-test", false, false)));
 
-        assertEquals("1.2.0", newest.get().getVersion());
-        assertEquals("https://github.com/parawanderer/OpenTagViewer/releases/tag/android-app-v1.2.0",
+        assertEquals("1.2.0-kaegr.1", newest.get().getVersion());
+        assertEquals("https://github.com/markgeejw/OpenTagViewer/releases/tag/v1.2.0-kaegr.1",
                 newest.get().getPageUrl());
     }
 
     @Test
-    public void draftsAndPreReleasesAreNeverOffered() throws IOException {
+    public void publishedForkPrereleasesExcludeDraftsAndUpstreamBuilds() throws IOException {
         final Optional<UpdateCheck.Release> newest = UpdateCheck.newestIn(list(
-                release("android-app-v1.3.0", true, false),
-                release("android-app-v1.2.0", false, true),
-                release("android-app-v1.1.2", false, false)));
+                release("v1.3.0-kaegr.1", true, false),
+                release("android-app-v1.4.0", false, false),
+                release("v1.2.0-kaegr.1", false, true),
+                release("v1.1.2-kaegr.2", false, false)));
 
-        assertEquals("1.1.2", newest.get().getVersion());
+        assertEquals("1.2.0-kaegr.1", newest.get().getVersion());
     }
 
     @Test
     public void listOrderDoesNotMatter() throws IOException {
         final Optional<UpdateCheck.Release> newest = UpdateCheck.newestIn(list(
-                release("android-app-v1.0.10", false, false),
-                release("android-app-v1.0.9", false, false)));
+                release("v1.0.0-kaegr.10", false, false),
+                release("v1.0.0-kaegr.9", false, false)));
 
-        assertEquals("1.0.10", newest.get().getVersion());
+        assertEquals("1.0.0-kaegr.10", newest.get().getVersion());
     }
 
     @Test
     public void aPageOutsideThisRepositoryIsNeverOffered() throws IOException {
-        final String elsewhere = "{\"tag_name\":\"android-app-v9.0.0\",\"draft\":false,"
+        final String elsewhere = "{\"tag_name\":\"v9.0.0-kaegr.1\",\"draft\":false,"
                 + "\"prerelease\":false,\"html_url\":\"https://example.com/releases/evil.apk\"}";
 
         assertFalse(UpdateCheck.newestIn(list(elsewhere)).isPresent());
@@ -104,6 +105,14 @@ public class UpdateCheckTest {
     }
 
     @Test
+    public void forkRevisionsCompareWithinAnUpstreamVersion() {
+        assertTrue(UpdateCheck.isNewer("1.2.0-kaegr.10", "1.2.0-kaegr.9-debug"));
+        assertTrue(UpdateCheck.isNewer("1.2.0.1-kaegr.1", "1.2.0-kaegr.12"));
+        assertFalse(UpdateCheck.isNewer("1.2.0-kaegr.2", "1.2.0-kaegr.2-debug"));
+        assertFalse(UpdateCheck.isNewer("1.2.0-kaegr.99", "1.2.1-kaegr.1"));
+    }
+
+    @Test
     public void aDebugBuildComparesItsNumbersOnly() {
         assertTrue(UpdateCheck.isNewer("1.2.0", "1.1.2-debug"));
         assertFalse(UpdateCheck.isNewer("1.1.2", "1.1.2-debug"));
@@ -118,12 +127,12 @@ public class UpdateCheckTest {
 
     @Test
     public void itAsksGitHubWithAUserAgentAndNothingElseAboutTheUser() throws IOException {
-        this.github.answer("/repos/parawanderer/OpenTagViewer/releases", 200,
-                list(release("android-app-v1.2.0", false, false)));
+        this.github.answer("/repos/markgeejw/OpenTagViewer/releases", 200,
+                list(release("v1.2.0-kaegr.1", false, false)));
 
         final Optional<UpdateCheck.Release> newest = this.againstTheFake().newest();
 
-        assertEquals("1.2.0", newest.get().getVersion());
+        assertEquals("1.2.0-kaegr.1", newest.get().getVersion());
         final FakeGooglefindServer.Request asked = this.github.lastRequest();
         assertEquals("GET", asked.method);
         assertEquals("OpenTagViewer-update-check", asked.headers.get("user-agent"));
@@ -132,7 +141,7 @@ public class UpdateCheckTest {
 
     @Test
     public void aRefusalIsAnErrorNotNoUpdate() {
-        this.github.answer("/repos/parawanderer/OpenTagViewer/releases", 403,
+        this.github.answer("/repos/markgeejw/OpenTagViewer/releases", 403,
                 "{\"message\":\"API rate limit exceeded\"}");
 
         assertThrows(IOException.class, () -> this.againstTheFake().newest());

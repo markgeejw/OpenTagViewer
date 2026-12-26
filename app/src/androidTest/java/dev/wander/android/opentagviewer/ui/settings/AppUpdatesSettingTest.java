@@ -51,7 +51,7 @@ import dev.wander.android.opentagviewer.update.UpdateSettings;
 public class AppUpdatesSettingTest {
 
     private static final String PAGE =
-            "https://github.com/parawanderer/OpenTagViewer/releases/tag/android-app-v99.0.0";
+            "https://github.com/markgeejw/OpenTagViewer/releases/tag/v99.0.0-kaegr.1";
 
     private final Context context = getInstrumentation().getTargetContext();
     private ActivityScenario<SettingsActivity> scenario;
@@ -86,7 +86,7 @@ public class AppUpdatesSettingTest {
     private void givenANewerReleaseWasFound() {
         final UpdateSettings updates = new UpdateSettings(this.context);
         updates.setEnabled(true);
-        updates.recordCheck(System.currentTimeMillis(), new UpdateCheck.Release("99.0.0", PAGE));
+        updates.recordCheck(System.currentTimeMillis(), new UpdateCheck.Release("99.0.0-kaegr.1", PAGE));
     }
 
     private void open() {
@@ -116,7 +116,7 @@ public class AppUpdatesSettingTest {
         this.open();
 
         this.seeSubtitle(this.context.getString(
-                R.string.updates_subtitle_available, BuildConfig.VERSION_NAME, "99.0.0"));
+                R.string.updates_subtitle_available, BuildConfig.VERSION_NAME, "99.0.0-kaegr.1"));
         this.tapTheRow();
         Eventually.check(() -> onView(withText(R.string.updates_open_release))
                 .inRoot(isDialog()).check(matches(isDisplayed())));
@@ -153,7 +153,7 @@ public class AppUpdatesSettingTest {
         this.givenANewerReleaseWasFound();
         this.open();
         this.seeSubtitle(this.context.getString(
-                R.string.updates_subtitle_available, BuildConfig.VERSION_NAME, "99.0.0"));
+                R.string.updates_subtitle_available, BuildConfig.VERSION_NAME, "99.0.0-kaegr.1"));
         onView(withId(R.id.settings_app_updates)).perform(scrollTo());
         this.shot("settings_updates_available_light");
     }

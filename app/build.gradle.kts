@@ -93,11 +93,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.wander.android.opentagviewer"
+        applicationId = "dev.wander.android.opentagviewer.kaegr"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.2.0"
+        // Reserve two digits for fork releases between upstream version codes.
+        versionCode = 701
+        versionName = "1.2.0-kaegr.1"
 
         // Null unless a build type sets it - see the debug block. A release is built from a tag
         // and its versionName is exactly right, so there is nothing a commit would add; the
@@ -266,7 +267,7 @@ android {
             // allowBackup is false, so there is no backup to restore from either.
             //
             // Note: a Maps API key restricted to the release package name will not authorise
-            // this one. Add "dev.wander.android.opentagviewer.debug" (with the debug keystore
+            // this one. Add "dev.wander.android.opentagviewer.kaegr.debug" (with the debug keystore
             // SHA-1) to the key's restrictions if you need maps to render in debug builds.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"

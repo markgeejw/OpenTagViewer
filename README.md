@@ -4,6 +4,15 @@
    <img src="./opentagviewer_icon_xs.png"/> OpenTagViewer
 </h1>
 
+### Kaegr Android fork
+
+- In Obtainium, add `https://github.com/markgeejw/OpenTagViewer` and enable prereleases.
+- For manual installation, download the APK from [Releases](https://github.com/markgeejw/OpenTagViewer/releases).
+- The fork uses `dev.wander.android.opentagviewer.kaegr` and installs alongside [upstream](https://github.com/wanderdev0/OpenTagViewer). Each app keeps its own sign-in, tags and history.
+- The APK uses OpenStreetMap by default. The documentation and build badges below refer to upstream.
+
+---
+
 [![Android build & tests](https://github.com/parawanderer/OpenTagViewer/actions/workflows/build-debug.yml/badge.svg?branch=main)](https://github.com/parawanderer/OpenTagViewer/actions/workflows/build-debug.yml)
 [![Exporter tests](https://github.com/parawanderer/OpenTagViewer/actions/workflows/macos-scripts-python.yml/badge.svg?branch=main)](https://github.com/parawanderer/OpenTagViewer/actions/workflows/macos-scripts-python.yml)
 [![Release](https://github.com/parawanderer/OpenTagViewer/actions/workflows/build-release.yml/badge.svg)](https://github.com/parawanderer/OpenTagViewer/actions/workflows/build-release.yml)

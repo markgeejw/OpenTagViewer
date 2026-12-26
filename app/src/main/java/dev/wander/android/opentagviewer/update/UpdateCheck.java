@@ -25,23 +25,19 @@ import lombok.Value;
  * <p>Only finding out. "Update" opens the release page, and the user installs the APK the way
  * they installed this one. No download and no install permission, by @parawanderer's choice.
  *
- * <p><b>The releases list is shared with the desktop exporter</b>, so the newest release overall
- * is often an {@code exporter-v*} one. Only {@code android-app-v<numbers>} tags count, and drafts
- * and pre-releases never do.
+ * <p>The fork publishes its Android builds as GitHub prereleases.
  */
 public final class UpdateCheck {
 
+    private static final String REPOSITORY = "markgeejw/OpenTagViewer";
     public static final String RELEASES_URL =
-            "https://api.github.com/repos/parawanderer/OpenTagViewer/releases?per_page=30";
+            "https://api.github.com/repos/" + REPOSITORY + "/releases?per_page=30";
+    private static final String RELEASE_PAGES = "https://github.com/" + REPOSITORY + "/releases/tag/";
 
-    /**
-     * The only pages this will ever send somebody to. The URL comes from GitHub's answer, and
-     * an answer is not something to open in a browser unchecked.
-     */
-    static final String RELEASE_PAGES = "https://github.com/parawanderer/OpenTagViewer/releases/";
-
-    private static final Pattern APP_TAG = Pattern.compile("^android-app-v(\\d+(?:\\.\\d+)*)$");
-    private static final Pattern VERSION = Pattern.compile("^(\\d+(?:\\.\\d+)*)");
+    private static final String BASE = "\\d{1,9}(?:\\.\\d{1,9})*";
+    private static final String REVISION = "-kaegr\\.([1-9]\\d?)";
+    private static final Pattern APP_TAG = Pattern.compile("v(" + BASE + REVISION + ")");
+    private static final Pattern VERSION = Pattern.compile("(" + BASE + ")(?:" + REVISION + ")?(?:-debug)?");
     private static final int TIMEOUT_MS = 15_000;
 
     /** A published app release: its version, and where to read about and download it. */
@@ -92,33 +88,33 @@ public final class UpdateCheck {
             return Optional.empty();
         }
         for (final JsonNode release : releases) {
-            if (release.path("draft").asBoolean(false)
-                    || release.path("prerelease").asBoolean(false)) {
+            if (release.path("draft").asBoolean(false)) {
                 continue;
             }
             final Matcher tag = APP_TAG.matcher(release.path("tag_name").asText(""));
             final String page = release.path("html_url").asText("");
-            if (!tag.matches() || !page.startsWith(RELEASE_PAGES)) {
+            if (!tag.matches() || !page.equals(RELEASE_PAGES + tag.group())) {
                 continue;
             }
-            if (newest == null || compare(tag.group(1), newest.getVersion()) > 0) {
+            if (newest == null || isNewer(tag.group(1), newest.getVersion())) {
                 newest = new Release(tag.group(1), page);
             }
         }
         return Optional.ofNullable(newest);
     }
 
-    /**
-     * Whether {@code candidate} is newer than {@code installed}.
-     *
-     * <p>{@code installed} is {@code BuildConfig.VERSION_NAME}, which a debug build suffixes with
-     * {@code -debug}; only the leading numbers are compared. A version this cannot read is never
-     * reported as older or newer, so a strange name cannot produce an offer.
-     */
     public static boolean isNewer(final String candidate, final String installed) {
         final Matcher theirs = VERSION.matcher(candidate == null ? "" : candidate);
         final Matcher ours = VERSION.matcher(installed == null ? "" : installed);
-        return theirs.find() && ours.find() && compare(theirs.group(1), ours.group(1)) > 0;
+        if (!theirs.matches() || !ours.matches()) {
+            return false;
+        }
+        final int upstream = compare(theirs.group(1), ours.group(1));
+        return upstream != 0 ? upstream > 0 : revision(theirs) > revision(ours);
+    }
+
+    private static int revision(final Matcher version) {
+        return version.group(2) == null ? 0 : Integer.parseInt(version.group(2));
     }
 
     /** Dotted numbers, part by part; a missing part is 0, so 1.1 equals 1.1.0. */

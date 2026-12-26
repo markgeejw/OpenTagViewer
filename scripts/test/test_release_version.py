@@ -212,8 +212,14 @@ def test_the_real_gradle_build_still_declares_a_readable_version():
     """Same guard as the wizard's: fail here rather than at release time."""
     version, lineno = release_version.read_gradle_version()
 
-    assert release_version.VERSION_PATTERN.match(version), f"{version!r} is not a version number"
+    assert release_version.check_tag(f"v{version}", "android") == version
     assert lineno > 0
+
+
+@pytest.mark.parametrize("tag", ["v1.2.0", "v1.2.0-kaegr.0", "v1.2.0-kaegr.100", "v1.2.0-kaegr.1-debug"])
+def test_fork_tags_require_a_release_number_from_one_to_99(tag):
+    with pytest.raises(release_version.VersionError):
+        release_version.version_from_tag(tag, "android")
 
 
 def test_both_kinds_have_a_distinct_tag_prefix():

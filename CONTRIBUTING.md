@@ -1091,6 +1091,15 @@ lives in `app/build.gradle.kts`.
 
 ## Releasing the Android app
 
+### Kaegr fork
+
+- Use `v<upstream version>-kaegr.<N>` with `N` from 1 to 99. Set `versionName` to the tag without the leading `v` and `versionCode` to `upstream versionCode * 100 + N`.
+- Run `python scripts/release_version.py --kind android --tag "$TAG"` and build both ABIs with `./gradlew testReleaseUnitTest assembleRelease`.
+- Sign the unsigned release APK locally. Verify 16 KB alignment with `zipalign -c -P 16 4` and verify the certificate with `apksigner verify --print-certs`. The signing certificate SHA-256 is `742ea8c79dce4201040f17c6c82f6a54da9a07e8faa91e6f4ac64632ae280b7c`.
+- Publish a GitHub prerelease with one APK, its SHA-256 checksum and the Unicorn source archive pinned in `MacAdi.cmake`. Check that the anonymous release list and APK download both work.
+
+### Upstream
+
 Same shape as the exporter, with the version in a different file — `versionName` in
 `app/build.gradle.kts`:
 

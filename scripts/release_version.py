@@ -71,6 +71,7 @@ GRADLE_VERSION_NAME = re.compile(r'^\s*versionName\s*=\s*"([^"]+)"', re.MULTILIN
 # Deliberately loose - the project has shipped three- and four-part versions (1.0.3.1) - but
 # strict enough to catch a tag like 'macos-exporter-vlatest' reaching the artifact name.
 VERSION_PATTERN = re.compile(r"^\d+(?:\.\d+)*$")
+FORK_VERSION = re.compile(r"\d+(?:\.\d+)*-kaegr\.[1-9]\d?")
 
 
 class VersionError(Exception):
@@ -184,6 +185,8 @@ def version_from_tag(tag: str, kind: str = "exporter") -> str:
     spec = _kind(kind)
     prefix = spec["prefix"]
     name = tag[len(REF_PREFIX):] if tag.startswith(REF_PREFIX) else tag
+    if kind == "android" and name.startswith("v") and FORK_VERSION.fullmatch(name[1:]):
+        return name[1:]
 
     # The exporter was macOS-only and its tags said so. It builds for Windows and Linux now, so
     # the name changed - and the old one still resolves, because tags already published keep
@@ -209,11 +212,11 @@ def version_from_tag(tag: str, kind: str = "exporter") -> str:
 def check_tag(tag: str, kind: str = "exporter", path: Path | None = None) -> str:
     """Verify a release tag matches the source version. Returns the agreed version."""
     spec = _kind(kind)
-    prefix = spec["prefix"]
     path = path or spec["path"]
 
     tagged = version_from_tag(tag, kind)
     declared, lineno = spec["read"](path)
+    prefix = "v" if kind == "android" and FORK_VERSION.fullmatch(declared) else spec["prefix"]
     relative = _display(path)
     field = spec["field"].replace('"..."', f'"{tagged}"')
 
@@ -221,7 +224,7 @@ def check_tag(tag: str, kind: str = "exporter", path: Path | None = None) -> str
         raise VersionError(
             "Release tag and source version disagree.\n"
             "\n"
-            f"    tag  {prefix}{tagged}  declares  {tagged}\n"
+            f"    tag  {tag}  declares  {tagged}\n"
             f"    {relative}:{lineno}  declares  {declared}\n"
             "\n"
             f"{relative} is the single source of truth.\n"
@@ -233,7 +236,7 @@ def check_tag(tag: str, kind: str = "exporter", path: Path | None = None) -> str
             "\n"
             f"    1. edit {relative} -> {field}\n"
             "    2. commit and push that to main\n"
-            f"    3. delete the release and its tag, then re-tag the new commit as {prefix}{tagged}\n"
+            f"    3. tag the new commit as {tag}\n"
             "\n"
             f"Or keep the code as it is and release it as {prefix}{declared} instead.\n"
             "\n"

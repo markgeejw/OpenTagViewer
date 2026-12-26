@@ -21,7 +21,7 @@ Corresponding source
     libmacadi.so, beside the APK.
 
   * The rest of libmacadi.so, and how it is built: app/src/main/cpp/macadi/ and
-    app/src/main/cpp/CMakeLists.txt in https://github.com/parawanderer/OpenTagViewer,
+    app/src/main/cpp/CMakeLists.txt in https://github.com/markgeejw/OpenTagViewer,
     at the release's tag.
 
 Other code in libmacadi.so
